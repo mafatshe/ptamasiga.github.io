@@ -7,6 +7,7 @@ window.SITE = {
   // { label: "ORCID", url: "https://orcid.org/0000-..." },
   // { label: "LinkedIn", url: "https://www.linkedin.com/in/..." }
   profiles: [
+    { label: "Google Scholar", icon: "scholar", url: "https://scholar.google.com/citations?user=peJ2MCEAAAAJ&hl=en" },
     { label: "IDOS profile", url: "https://www.idos-research.de/" },
     { label: "Megatrends Afrika", url: "https://www.megatrends-afrika.de/" }
   ],
@@ -84,6 +85,7 @@ window.SITE = {
 
   publications: [
     // Energy transition and climate
+    { y: 2027, area: "energy", a: "Tamasiga, P., Wabukala, B. M., Kagiri, C., Gitari, B. M., & Ouassou, E.", t: "Energy losses along the green hydrogen value chain: A systematic review and meta-analysis with implications for hard-to-abate sectors", v: "Applied Energy, 430, 129534" },
     { y: 2026, area: "energy", a: "Tamasiga, P., Wabukala, B. M., Gitari, B. M., Nthubu, B., Kasyoka, K., & Njobvu, C.", t: "From energy model outputs to policy uptake: Political economy-informed energy system modelling in developing countries", v: "Renewable and Sustainable Energy Transition" },
     { y: 2026, area: "energy", a: "Tamasiga, P., Onyeaka, H., Mogomotsi, G., & Mogomotsi, P.", t: "Urbanization and energy transition in developing countries: Examining the interplay of social cohesion and social innovation in facilitating low-carbon energy transitions", v: "Current Opinion in Environmental Sustainability" },
     { y: 2025, area: "energy", a: "Tamasiga, P., Onyeaka, H., Bakwena, M., Kayembe, B., Dzingai, V., Kgengwenyane, N., Babugura, A., & Ouassou, E.", t: "Sustainable futures: Aligning climate actions and socio-economic justice through the just energy transitions", v: "Energy Strategy Reviews" },

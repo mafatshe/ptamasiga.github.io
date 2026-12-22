@@ -4,12 +4,66 @@
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* Portrait: show the monogram until assets/portrait.jpg exists */
+  /* Portrait: show the monogram if assets/portrait.jpg is missing */
   const fig = $("#portrait");
-  const img = fig.querySelector("img");
-  const noImg = () => { fig.classList.add("none"); img.remove(); };
-  if (img.complete && !img.naturalWidth) noImg();
-  else img.addEventListener("error", noImg);
+  const img = fig && fig.querySelector("img");
+  if (img) {
+    const noImg = () => { fig.classList.add("none"); img.remove(); };
+    if (img.complete && !img.naturalWidth) noImg();
+    else img.addEventListener("error", noImg);
+  }
+
+  /* Guilloche engraving, generated as SVG paths (rosette, cameo frame, wave bands) */
+  const TAU = Math.PI * 2;
+  const path = (pts, close) => "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + (close ? "Z" : "");
+  const ros = $("#heroRos");
+  if (ros) {
+    let h = "";
+    [[455, 16, 60, 14, 0], [372, 20, 44, 12, 1], [292, 14, 34, 10, 0]].forEach(([R, A, n, k, w]) => {
+      for (let i = 0; i < k; i++) {
+        const ph = (i * TAU) / (n * k);
+        const pts = [];
+        for (let j = 0; j < 900; j++) {
+          const t = (j / 900) * TAU;
+          const r = R + A * Math.sin(n * t + ph * n) + (w ? 6 * Math.sin(6 * t) : 0);
+          pts.push([r * Math.cos(t), r * Math.sin(t)]);
+        }
+        h += `<path d="${path(pts, true)}"/>`;
+      }
+    });
+    ros.innerHTML = h;
+  }
+  const ring = $("#medalRing");
+  if (ring) {
+    let h = "";
+    const band = (s0, amp, n, k, cls, delay) => {
+      for (let i = 0; i < k; i++) {
+        const ph = (i * TAU) / k;
+        const pts = [];
+        for (let j = 0; j < 720; j++) {
+          const t = (j / 720) * TAU;
+          const s = s0 + amp * Math.sin(n * t + ph);
+          pts.push([300 + 190 * s * Math.cos(t), 360 + 245 * s * Math.sin(t)]);
+        }
+        h += `<path class="${cls}" pathLength="1" style="animation-delay:${(delay + i * 0.06).toFixed(2)}s" d="${path(pts, true)}"/>`;
+      }
+    };
+    band(1.063, 0.05, 46, 12, "g1", 0.2);
+    band(1.063, 0.028, 23, 6, "g2", 0.9);
+    ring.innerHTML = h;
+  }
+  document.querySelectorAll("[data-gband]").forEach((svg) => {
+    svg.setAttribute("viewBox", "0 0 1200 36");
+    svg.setAttribute("preserveAspectRatio", "none");
+    let h = "";
+    for (let i = 0; i < 9; i++) {
+      const ph = (i * TAU) / 9;
+      const pts = [];
+      for (let x = 0; x <= 1200; x += 4) pts.push([x, 18 + 11 * Math.sin((x / 1200) * TAU * 30 + ph) * Math.cos((x / 1200) * TAU * 2)]);
+      h += `<path d="${path(pts)}"/>`;
+    }
+    svg.innerHTML = h + '<line x1="0" y1="1" x2="1200" y2="1"/><line x1="0" y1="35" x2="1200" y2="35"/>';
+  });
 
   /* Header rule appears once the page scrolls */
   const top = $("#top");
@@ -45,7 +99,6 @@
       <div>
         <h3>${esc(j.role)}</h3>
         <div class="org">${esc(j.org)}</div>
-        ${j.points.length ? `<ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
       </div>
     </li>`;
   $("#timeline").innerHTML = D.career.map(job).join("");
@@ -139,7 +192,8 @@
     const b = e.target.closest(".cp");
     if (b) copy(cite(pubs[+b.dataset.i]), "Citation copied");
   });
-  $("#copyMail").addEventListener("click", () => copy("phemelo.tamasiga@gmail.com", "Email address copied"));
+  /* The address is assembled only when the button is pressed, so it never appears in the page text */
+  $("#copyMail").addEventListener("click", () => copy(["phemelo", "tamasiga"].join(".") + String.fromCharCode(64) + ["gmail", "com"].join("."), "Email address copied"));
 
   /* Policy, chapters, teaching, methods, education */
   $("#briefs").innerHTML = D.briefs.map((b) => `<li><span class="y">${b.y}</span><div><span class="t">${esc(b.t)}</span><span class="s">${esc(b.s)}</span></div></li>`).join("");
@@ -154,7 +208,17 @@
   $("#education-list").innerHTML = D.education.map((e) => `
     <article><div class="when">${esc(e.when)}</div><h3>${esc(e.deg)}</h3><p>${esc(e.inst)}</p>${e.note ? `<p>${esc(e.note)}</p>` : ""}<p class="g">${esc(e.g)}</p></article>`).join("");
   $("#awards").innerHTML = D.awards.map((a) => `<li>${esc(a.t)}, <span>${esc(a.s)}</span></li>`).join("");
-  $("#profiles").innerHTML = (D.profiles || []).map((p) => `<li><a href="${esc(p.url)}" rel="noopener" target="_blank">${esc(p.label)}</a></li>`).join("");
+  const PICON = {
+    scholar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3z"/><path d="M5 13.2V17c0 1.7 3.1 3.5 7 3.5s7-1.8 7-3.5v-3.8l-7 3.8-7-3.8z"/></svg>'
+  };
+  $("#profiles").innerHTML = (D.profiles || []).map((p) => `<li><a href="${esc(p.url)}" rel="noopener" target="_blank">${PICON[p.icon] || ""}${esc(p.label)}</a></li>`).join("");
+  const sch = (D.profiles || []).find((p) => p.icon === "scholar");
+  if (sch) {
+    const a = $("#scholarLink");
+    a.href = sch.url;
+    a.insertAdjacentHTML("afterbegin", PICON.scholar);
+    a.hidden = false;
+  }
   $("#year").textContent = new Date().getFullYear();
 
   /* Mobile menu */
